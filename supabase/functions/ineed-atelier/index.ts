@@ -52,7 +52,13 @@ function schema() {
     create index if not exists ineed_appels_ip on public.ineed_appels(ip_h, le desc);
     alter table public.ineed_chantiers enable row level security;
     alter table public.ineed_appels enable row level security;
-    revoke all on public.ineed_chantiers, public.ineed_appels from anon, authenticated;`).catch((e) => { pret = null; throw e; });
+    revoke all on public.ineed_chantiers, public.ineed_appels from anon, authenticated;
+    create table if not exists public.flova_releves(
+      id bigserial primary key, le timestamptz not null default now(), compte text not null, plateforme text not null,
+      indicateur text not null, valeur numeric not null, source text not null, mode text not null default 'releve');
+    create index if not exists flova_releves_cle on public.flova_releves(compte, plateforme, indicateur, le desc);
+    alter table public.flova_releves enable row level security;
+    revoke all on public.flova_releves from anon, authenticated;`).catch((e) => { pret = null; throw e; });
   return pret;
 }
 
@@ -598,6 +604,15 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method === "GET") { // bus 296 : lecture publique pour tirer-sites (usine-2) — sites déjà publics, aucun secret
     const u = new URL(req.url);
+    if (u.searchParams.get("action") === "releves") { // #6115 : compteurs en direct — dernier relevé par compteur (30 j), lecture seule, chiffres déjà publics
+      try {
+        await schema();
+        const l = await sql`select distinct on (compte, plateforme, indicateur) compte, plateforme, indicateur, valeur, source, mode, le
+          from flova_releves where le > now() - interval '30 days' order by compte, plateforme, indicateur, le desc limit 500`;
+        return new Response(JSON.stringify({ ok: true, maintenant: new Date().toISOString(), releves: l.map((x: any) => ({ cle: `${x.compte}|${x.plateforme}|${x.indicateur}`, valeur: Number(x.valeur), source: x.source, mode: x.mode, le: x.le })) }),
+          { headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "public, max-age=300" } });
+      } catch (e) { return json({ ok: false, erreur: (e as Error).message.slice(0, 200) }, 500); }
+    }
     if (u.searchParams.get("action") !== "sites_publies") return json({ erreur: "methode" }, 405);
     const d = u.searchParams.get("depuis") || "";
     const depuis = d && !isNaN(Date.parse(d)) ? d : "1970-01-01";
@@ -779,6 +794,18 @@ Deno.serve(async (req) => {
       const [t] = await sql`select count(*)::int n, count(*) filter (where coalesce(note,0) >= 85)::int servables from ineed_bibliotheque`;
       const [r] = await sql`select count(*)::int n from ineed_chantiers c where c.html is not null and length(c.html) > 500 and not exists (select 1 from ineed_bibliotheque b where b.chantier = c.id)`;
       return json({ ok: true, ajoutes: res, recalcules, bibliotheque: t, restants: r.n });
+    }
+    if (b.action === "releves_ajout") { // #6115 : ajout seul, par le script de relevé d'usine-2 (même jeton que le tirage) ; rien n'est jamais modifié ni effacé
+      const j = req.headers.get("x-ineed-jeton") || "";
+      const h = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(j)))).map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (!j || h !== PUBLICATION_EMPREINTE) return json({ erreur: "refusé" }, 403);
+      const C = /^[a-z0-9-]{1,60}$/;
+      const lignes = (Array.isArray(b.lignes) ? b.lignes : []).slice(0, 100).filter((x: any) => x && C.test(x.compte) && C.test(x.plateforme) && C.test(x.indicateur)
+        && Number.isFinite(Number(x.valeur)) && Number(x.valeur) >= 0 && typeof x.source === "string" && x.source.length <= 200);
+      if (!lignes.length) return json({ erreur: "aucune ligne valide" }, 400);
+      await schema();
+      for (const x of lignes) await sql`insert into flova_releves(compte, plateforme, indicateur, valeur, source, mode) values (${x.compte}, ${x.plateforme}, ${x.indicateur}, ${Number(x.valeur)}, ${x.source}, ${x.mode === "declare" ? "declare" : "releve"})`;
+      return json({ ok: true, ajoutes: lignes.length });
     }
     if (b.action === "sites_publies") { // bus 156 : publication en TIRÉ — usine-2 lit la liste chaque minute et publie <nom>.ineed.shopping
       const j = req.headers.get("x-ineed-jeton") || "";

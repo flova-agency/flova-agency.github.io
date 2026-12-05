@@ -154,6 +154,7 @@ nav .wrap{display:flex;align-items:center;gap:30px;height:72px;padding:0 max(5vw
 .case .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .case .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 60%,var(--card))}
 .case .tx{padding:clamp(28px,4vw,56px)}
+.prov{font-size:13px;color:var(--mute);margin-top:18px;opacity:.85}
 .who{display:flex;align-items:center;gap:14px;margin-bottom:26px}
 .who img{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#fff;flex:none}
 .who b{font:800 22px var(--fh);font-stretch:110%;display:block}
@@ -728,7 +729,39 @@ function render() {
   try { renderBase(); } finally { C.t = sv.t; C.L = sv.L; C.links = sv.links; C.blocks = sv.blocks; }
   drawLangs();
 }
+
+/* ---------- compteurs en direct (#6115, règle du fondateur du 05/12) ----------
+   Un chiffre n'est « relevé » que s'il vient de la plateforme (table flova_releves, script d'usine-2, sans IA) et date de moins de 48 h.
+   Sinon il reste tel que saisi et s'affiche « déclaré le JJ/MM ». Aucune animation, aucune estimation. Interrupteur : C.hide.direct. */
+let DECLARE_LE = '2026-11-20T18:06:38Z', RELEVES = null, RELEVES_P = null;
+const cle = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
+const FONDATEUR = { f_big: 'fukay1070|tiktok|abonnes', f_s1: 'fukay1070|tiktok|j-aime' };
+const fmtN = (n) => { const u = n >= 1e6 ? [1e6, ' M'] : n >= 1e3 ? [1e3, ' K'] : [1, '']; const v = n / u[0]; return (v >= 100 || u[0] === 1 ? Math.round(v).toLocaleString('fr-BE') : v.toLocaleString('fr-BE', { maximumFractionDigits: 1 })) + u[1]; };
+const jjmm = (d) => new Date(d).toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const ilya = (d) => { const h = Math.max(0, Math.round((Date.now() - new Date(d)) / 36e5)); return h < 1 ? 'il y a moins d’une heure' : h === 1 ? 'il y a 1 h' : `il y a ${h} h`; };
+function direct() {
+  if (ED) return;
+  const on = !(C.hide && C.hide.direct);
+  if (on && !RELEVES_P) RELEVES_P = fetch(SB_URL + '/functions/v1/ineed-atelier?action=releves', { headers: { apikey: SB_KEY } })
+    .then(r => r.ok ? r.json() : null).then(j => { RELEVES = {}; for (const x of (j && j.releves) || []) if (x.mode === 'releve' && Date.now() - new Date(x.le) < 48 * 36e5) RELEVES[x.cle] = x; })
+    .catch(() => { RELEVES = {}; }).then(() => direct());
+  const R = on ? (RELEVES || {}) : {};
+  const declare = 'Chiffres déclarés le ' + jjmm(DECLARE_LE);
+  document.querySelectorAll('.case .tx').forEach(tx => {
+    let n = 0, t = 0, der = null, src = '';
+    tx.querySelectorAll('[data-cle]').forEach(el => { t++; const r = R[el.dataset.cle]; if (!r) return; n++; const d = el.querySelector('.d'); if (d) d.textContent = fmtN(r.valeur); if (!der || r.le > der) { der = r.le; src = r.source; } });
+    let p = tx.querySelector('.prov'); if (!p) { p = document.createElement('p'); p.className = 'prov'; tx.appendChild(p); }
+    p.textContent = !n ? declare : n === t ? `Relevé ${ilya(der)} · ${src}` : `Relevé ${ilya(der)} · ${src} pour ${n} chiffre${n > 1 ? 's' : ''} sur ${t} ; les autres : ${declare.toLowerCase()}`;
+  });
+  let fp = document.querySelector('.stat .prov');
+  const st = document.querySelector('.stat'); if (st && !fp) { fp = document.createElement('p'); fp.className = 'prov'; st.appendChild(fp); }
+  let fn = 0, fd = null, fs = '';
+  for (const k in FONDATEUR) { const r = R[FONDATEUR[k]], el = document.querySelector(`[data-k="${k}"]`); if (r && el) { el.textContent = fmtN(r.valeur); fn++; if (!fd || r.le > fd) { fd = r.le; fs = r.source; } } }
+  if (fp) fp.textContent = fn ? `Relevé ${ilya(fd)} · ${fs}` : declare;
+  const fg = $('L_figs'); if (fg) { let q = fg.nextElementSibling; if (!q || !q.classList.contains('prov')) { q = document.createElement('p'); q.className = 'prov'; fg.after(q); } q.textContent = declare; }
+}
 function renderBase() {
+  setTimeout(direct, 0);
   applyTheme();
   const L = C.L;
   const tileH = L.tiles.map(x => `<div class="tile"><img src="${src(x.img)}" alt="">${x.t ? `<b>${esc(x.t)}</b>` : ''}</div>`);
@@ -743,7 +776,7 @@ function renderBase() {
   $('L_caps').innerHTML = L.caps.map((x,i)=>`<div class="cap it">${P(`caps.${i}.t`,x.t,'h3')}${P(`caps.${i}.d`,x.d,'p','m')}<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8">${ICO[x.i]||ICO.b}</svg>${TB('caps',i)}</div>`).join('') + ADD('caps');
   $('L_fmt').innerHTML = L.fmt.map((x,i)=>`<figure class="it"><div class="pic" style="position:relative"><img src="${src(x.img)}" alt="${esc(x.t)}" loading="lazy">${IMGB(`fmt.${i}.img`)}</div>${P(`fmt.${i}.t`,x.t,'h3')}${P(`fmt.${i}.d`,x.d,'p','m')}${TB('fmt',i)}</figure>`).join('') + (ED?`<div>${ADD('fmt')}</div>`:'');
   const caseH = (x,i) => {
-    const gs = x.g.map((g,j)=>`${(g.l||ED)?P(`cases.${i}.g.${j}.l`,g.l||'','div','plab'):''}<div class="k">${g.s.map((s,k)=>`<div class="it">${P(`cases.${i}.g.${j}.s.${k}.v`,s.v,'div','d')}${P(`cases.${i}.g.${j}.s.${k}.t`,s.t)}<div class="tb"><button type="button" data-act="sdel" data-i="${i}" data-j="${j}" data-k2="${k}" aria-label="Supprimer le chiffre">✕</button></div></div>`).join('')}${ED?`<div><button type="button" class="addb" data-act="sadd" data-i="${i}" data-j="${j}">+ Chiffre</button></div>`:''}</div>`).join('');
+    const gs = x.g.map((g,j)=>`${(g.l||ED)?P(`cases.${i}.g.${j}.l`,g.l||'','div','plab'):''}<div class="k">${g.s.map((s,k)=>`<div class="it" data-cle="${cle(x.name)}|${cle(g.l||'tiktok')}|${cle(s.t)}">${P(`cases.${i}.g.${j}.s.${k}.v`,s.v,'div','d')}${P(`cases.${i}.g.${j}.s.${k}.t`,s.t)}<div class="tb"><button type="button" data-act="sdel" data-i="${i}" data-j="${j}" data-k2="${k}" aria-label="Supprimer le chiffre">✕</button></div></div>`).join('')}${ED?`<div><button type="button" class="addb" data-act="sadd" data-i="${i}" data-j="${j}">+ Chiffre</button></div>`:''}</div>`).join('');
     const photo = x.photo ? `<div class="ph"><img src="${src(x.photo)}" alt="" loading="lazy">${IMGB(`cases.${i}.photo`)}</div>` : (ED?`<div style="padding:16px"><button type="button" class="addb" data-img="cases.${i}.photo">+ Photo</button></div>`:'');
     return `<article class="case it" style="${x.photo?'':'grid-template-columns:1fr'}">${photo}<div class="tx"><div class="who" style="position:relative">${x.logo ? `<img src="${src(x.logo)}" alt="Logo ${esc(x.name)}">` : `<i class="ini">${ini(x.name)}</i>`}${IMGB(`cases.${i}.logo`)}<div>${P(`cases.${i}.name`,x.name,'b')}${P(`cases.${i}.meta`,x.meta)}</div></div>${gs}${ED?`<button type="button" class="addb" data-act="gadd" data-i="${i}">+ Plateforme</button>`:''}</div>${TB('cases',i, x.photo?`<button type="button" data-act="nophoto" data-i="${i}">Sans photo</button>`:'')}</article>`;
   };
@@ -751,7 +784,7 @@ function renderBase() {
   let h = '';
   L.cases.forEach((c,i) => { if (c.photo) h += caseH(c,i); });
   for (let n = 0; n < small.length; n += 2) h += `<div class="duo"${small.length - n === 1 ? ' style="grid-template-columns:1fr"' : ''}>${small.slice(n, n+2).map(([c,i]) => caseH(c,i)).join('')}</div>`;
-  $('L_cases').innerHTML = h + ADD('cases');
+  $('L_cases').innerHTML = h + ADD('cases') + (ED ? `<button type="button" class="addb" data-act="hide" data-sec="direct" style="margin-left:10px">📡 Chiffres en direct : ${C.hide && C.hide.direct ? 'désactivés' : 'activés'}</button>` : '');
   $('L_steps').innerHTML = L.steps.map((x,i)=>`<div class="step it"><div class="d">${i+1}</div>${P(`steps.${i}.t`,x.t,'h3')}${P(`steps.${i}.d`,x.d,'p','m')}${TB('steps',i)}</div>`).join('') + (ED?`<div>${ADD('steps')}</div>`:'');
   $('L_sect').innerHTML = L.sect.map((x,i)=>`<div class="it">${P(`sect.${i}.t`,x.t,'h3')}${P(`sect.${i}.d`,x.d,'p','m')}${TB('sect',i)}</div>`).join('') + (ED?`<div>${ADD('sect')}</div>`:'');
   $('L_plans').innerHTML = L.plans.map((x,i)=>`<div class="plan it${x.tag?' rec':''}">${(x.tag||ED)?`<span class="tag">${P(`plans.${i}.tag`,x.tag||'')}</span>`:''}${P(`plans.${i}.t`,x.t,'h3')}${P(`plans.${i}.v`,x.v,'div','d')}${P(`plans.${i}.u`,x.u,'span','m')}<ul>${x.items.map((it,k)=>`<li>${P(`plans.${i}.items.${k}`,it)}${ED?` <button type="button" class="edlink" data-act="idel" data-i="${i}" data-k2="${k}">retirer</button>`:''}</li>`).join('')}</ul>${ED?`<button type="button" class="addb" data-act="iadd" data-i="${i}" style="margin:-14px 0 20px">+ Ligne</button>`:''}<a class="btn${x.tag?' blue':''}" href="#contact" data-pack="${esc(x.t)}"><span data-k="plan_cta">Recevoir une proposition</span></a>${TB('plans',i)}</div>`).join('');
@@ -1249,8 +1282,8 @@ function apply(d) {
 }
 render();
 if (sb && EDITABLE_HOST) {
-  sb.from('flova_content').select('data').eq('id', 'site').maybeSingle().then(({ data, error }) => {
-    if (!error && data) { rowExists = true; apply(data.data); render(); }
+  sb.from('flova_content').select('data,updated_at').eq('id', 'site').maybeSingle().then(({ data, error }) => {
+    if (!error && data) { rowExists = true; DECLARE_LE = data.updated_at || DECLARE_LE; apply(data.data); render(); }
     if (APERCU) try { parent.postMessage({ type: 'apercu-charge' }, location.origin); } catch (x) {}
   });
   /* jamais d'appel Supabase directement dans ce rappel : on le reporte, sinon la connexion peut se bloquer */

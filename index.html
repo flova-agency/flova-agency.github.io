@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Flova Agency</title><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06070b">
+<title>Flova Agency · Agence de vidéos courtes TikTok et Instagram · Bruxelles, Paris</title><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#06070b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%228%22 fill=%22%2306070b%22/%3E%3Crect x=%2210%22 y=%2210%22 width=%2212%22 height=%2212%22 rx=%222%22 fill=%22%232f5bff%22 transform=%22rotate(45 16 16)%22/%3E%3C/svg%3E">
 <meta name="description" content="Flova Agency, agence de stratégie et de contenus vidéo courts. Bruxelles · Paris.">
+<link rel="canonical" href="https://flovaagency.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Flova Agency"><meta property="og:locale" content="fr_BE">
+<meta property="og:url" content="https://flovaagency.com/">
+<meta property="og:title" content="Flova Agency · Agence de vidéos courtes TikTok et Instagram">
+<meta property="og:description" content="Stratégie, création, tournage et diffusion de vidéos courtes pour les marques et les commerces. Bruxelles · Paris.">
+<meta property="og:image" content="https://flovaagency.com/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800;125,900;100,500;100,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -83,7 +90,7 @@ nav .wrap{display:flex;align-items:center;gap:30px;height:72px;padding:0 max(5vw
 .hero:before{content:"";position:absolute;inset:-20% -10% auto auto;width:70vw;height:70vw;background:radial-gradient(closest-side,color-mix(in srgb,var(--blue) 35%,transparent),transparent);pointer-events:none}
 .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center;padding:clamp(40px,6vw,90px) max(5vw,18px);max-width:1460px;min-height:min(92svh,900px)}
 .hero h1{font-size:clamp(46px,7.4vw,124px);margin:0 0 30px}
-@media (max-width:420px){.hero h1{font-size:12vw;overflow-wrap:break-word;hyphens:auto}}
+@media (max-width:420px){.hero h1{font-size:11.2vw;overflow-wrap:break-word;hyphens:manual}}
 .hero h1 span{color:var(--blue)}
 .hero .lead{color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
@@ -232,6 +239,7 @@ textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff;outline:none}
 form .btn{grid-column:1/-1;width:100%;min-height:56px;font-size:16px;background:#06070b;color:#fff}
 .err{grid-column:1/-1;font-size:14px;color:#c0262d;margin:0;min-height:0}
+#f .f:has([required]) label:after{content:" *";color:#c0262d}#f [aria-invalid=true]{border-color:#c0262d;background:#fff5f5}
 .done{grid-column:1/-1;display:none;background:#eef1ff;border-radius:14px;padding:18px}
 .done.on{display:block}
 .done pre{white-space:pre-wrap;font:14px/1.5 Inter;margin:10px 0;max-height:240px;overflow:auto}
@@ -441,16 +449,16 @@ body.ed .edbar{display:flex}
     <p class="lead" style="margin-top:18px;overflow-wrap:anywhere"><span data-k="c_mail_l">Ou écrivez-nous :</span> <a class="mailto" style="color:#fff">Pro.fukay1070@hotmail.com</a></p>
   </div>
   <form id="f" novalidate><input type="text" name="website" aria-label="Ne pas remplir" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-    <div class="f"><label for="nom"><span data-k="f_nom">Nom et prénom</span></label><input id="nom" autocomplete="name" placeholder="Ex. : Sara Benali"></div>
-    <div class="f"><label for="ent"><span data-k="f_ent">Entreprise ou marque</span></label><input id="ent" autocomplete="organization" placeholder="Ex. : Boutique Lina"></div>
-    <div class="f"><label for="mail">E-mail</label><input id="mail" type="email" autocomplete="email" placeholder="Ex. : sara@boutique.be"></div>
-    <div class="f"><label for="tel"><span data-k="f_tel">Téléphone</span></label><input id="tel" type="tel" autocomplete="tel" placeholder="Ex. : 0470 12 34 56"></div>
+    <div class="f"><label for="nom"><span data-k="f_nom">Nom et prénom</span></label><input id="nom" name="nom" required aria-required="true" maxlength="80" autocomplete="name" placeholder="Ex. : Sara Benali"></div>
+    <div class="f"><label for="ent"><span data-k="f_ent">Entreprise ou marque</span></label><input id="ent" name="entreprise" required aria-required="true" maxlength="120" autocomplete="organization" placeholder="Ex. : Boutique Lina"></div>
+    <div class="f"><label for="mail">E-mail</label><input id="mail" name="email" type="email" required aria-required="true" maxlength="160" inputmode="email" autocapitalize="none" autocomplete="email" placeholder="Ex. : sara@boutique.be"></div>
+    <div class="f"><label for="tel"><span data-k="f_tel">Téléphone</span></label><input id="tel" name="tel" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="Ex. : 0470 12 34 56"></div>
     <div class="f"><label for="act">Secteur</label><select id="act"><option>Mode et retail</option><option>Restauration</option><option>Marque</option><option>Rue commerçante ou association</option><option>Autre</option></select></div>
     <div class="f"><label for="pack"><span data-k="f_pack">Offre</span></label><select id="pack"></select></div>
-    <div class="f w"><label for="msg"><span data-k="f_msg">Votre projet (facultatif)</span></label><textarea id="msg" placeholder="Ce que vous vendez, vos objectifs, vos dates importantes"></textarea></div>
+    <div class="f w"><label for="msg"><span data-k="f_msg">Votre projet (facultatif)</span></label><textarea id="msg" name="message" maxlength="1800" placeholder="Ce que vous vendez, vos objectifs, vos dates importantes"></textarea></div>
     <button class="btn" type="submit"><span data-k="f_send">Recevoir une proposition</span></button>
     <p class="err" id="err" role="alert"></p>
-    <div class="done" id="done"><b data-k="f_done">Votre demande est prête.</b> <span id="how"></span><pre id="txt"></pre><button class="btn" type="button" id="copy"><span data-k="f_copy">Copier la demande</span></button></div>
+    <div class="done" id="done" role="status"><b data-k="f_done">Votre demande est prête.</b> <span id="how"></span><pre id="txt"></pre><button class="btn" type="button" id="copy"><span data-k="f_copy">Copier la demande</span></button></div>
   </form>
 </div></section>
 
@@ -632,6 +640,9 @@ const IMGB = path => `<button type="button" class="imgb" data-img="${path}">Chan
 const ADD = list => `<button type="button" class="addb" data-act="add" data-l="${list}">+ Ajouter</button>`;
 const src = s => esc(s || '');
 const ini = n => esc(String(n || '?').replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '?');
+/* mur d'ouverture : variante légère (WebP, cadrage 9:16 identique) pour les photos fournies avec le site ; toute autre image reste telle quelle */
+const MINI = /^img\/(f[1-4]|hero|rue|tissus)\.jpg$/;
+const tuile = s => { const m = MINI.exec(s || ''); return m ? `src="img/m/${m[1]}.webp" onerror="this.onerror=null;this.src='${src(s)}'"` : `src="${src(s)}"`; };
 const logoH = (img, name) => img ? `<img src="${src(img)}" alt="">` : `<i class="ini">${ini(name)}</i>`;
 
 /* thème : couleurs choisies par le propriétaire ou l'assistant */
@@ -733,7 +744,7 @@ function render() {
 /* ---------- compteurs en direct (#6115, règle du fondateur du 05/12) ----------
    Un chiffre n'est « relevé » que s'il vient de la plateforme (table flova_releves, script d'usine-2, sans IA) et date de moins de 48 h.
    Sinon il reste tel que saisi et s'affiche « déclaré le JJ/MM ». Aucune animation, aucune estimation. Interrupteur : C.hide.direct. */
-let DECLARE_LE = '2026-11-20T18:06:38Z', RELEVES = null, RELEVES_P = null;
+let DECLARE_LE = '2026-11-20T18:06:38Z' /* date de saisie des chiffres ; une retouche du site ne la change pas (champ declare_le du contenu pour la mettre à jour) */, RELEVES = null, RELEVES_P = null;
 const cle = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x';
 const FONDATEUR = { f_big: 'fukay1070|tiktok|abonnes', f_s1: 'fukay1070|tiktok|j-aime' };
 const fmtN = (n) => { const u = n >= 1e6 ? [1e6, ' M'] : n >= 1e3 ? [1e3, ' K'] : [1, '']; const v = n / u[0]; return (v >= 100 || u[0] === 1 ? Math.round(v).toLocaleString('fr-BE') : v.toLocaleString('fr-BE', { maximumFractionDigits: 1 })) + u[1]; };
@@ -764,7 +775,7 @@ function renderBase() {
   setTimeout(direct, 0);
   applyTheme();
   const L = C.L;
-  const tileH = L.tiles.map(x => `<div class="tile"><img src="${src(x.img)}" alt="">${x.t ? `<b>${esc(x.t)}</b>` : ''}</div>`);
+  const tileH = L.tiles.map(x => `<div class="tile"><img ${tuile(x.img)} alt="" decoding="async">${x.t ? `<b>${esc(x.t)}</b>` : ''}</div>`);
   const cols = [[], [], []]; tileH.forEach((h, i) => cols[i % 3].push(h));
   cols.forEach((c, k) => { const h = (c.length ? c : tileH).join(''); $('t' + (k + 1)).innerHTML = h + h + h; });
   $('L_tiles').innerHTML = ED ? `<button type="button" class="addb" data-act="mpick" style="margin-top:12px">📷 Remplacer toutes les photos d’ouverture</button><div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">${L.tiles.map((x,i)=>`<div class="it" style="width:150px;border:1px solid var(--line);border-radius:12px;padding:8px;padding-top:46px"><img src="${src(x.img)}" alt="" style="aspect-ratio:9/16;object-fit:cover;border-radius:8px">${IMGB(`tiles.${i}.img`)}${P(`tiles.${i}.t`,x.t,'p','m')}${TB('tiles',i)}</div>`).join('')}</div>${ADD('tiles')}` : '';
@@ -1183,7 +1194,10 @@ $('edUse').addEventListener('click', async () => {
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $(id).value.trim(), EMAIL = C.links.email || DEF.links.email;
-  if (!v('nom') || !v('ent') || !/^\S+@\S+\.\S+$/.test(v('mail'))) { $('err').textContent = 'Merci d’indiquer votre nom, votre entreprise et une adresse e-mail valide.'; return; }
+  /* champs obligatoires : on montre lequel manque et on y place le curseur */
+  const bad = ['nom', 'ent', 'mail'].filter(id => id === 'mail' ? !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v(id)) : !v(id));
+  ['nom', 'ent', 'mail'].forEach(id => bad.includes(id) ? $(id).setAttribute('aria-invalid', 'true') : $(id).removeAttribute('aria-invalid'));
+  if (bad.length) { $('err').textContent = 'Merci d’indiquer votre nom, votre entreprise et une adresse e-mail valide.'; $(bad[0]).focus(); return; }
   $('err').textContent = '';
   const sujet = 'Demande de proposition – ' + v('ent');
   const corps = 'Bonjour Flova,\n\nJe souhaite recevoir vos tarifs et une proposition.\n\nNom : ' + v('nom') + '\nEntreprise : ' + v('ent') + '\nE-mail : ' + v('mail') + (v('tel') ? '\nTéléphone : ' + v('tel') : '') + '\nSecteur : ' + v('act') + '\nOffre : ' + v('pack') + (v('msg') ? '\n\nProjet : ' + v('msg') : '') + '\n\nMerci.';
@@ -1192,7 +1206,10 @@ $('f').addEventListener('submit', async e => {
   let envoye = false;
   try {
     const r = await fetch(SB_URL + '/functions/v1/flova-demande', { method: 'POST', headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'contact', nom: v('nom'), entreprise: v('ent'), email: v('mail'), tel: v('tel'), message: 'Secteur : ' + v('act') + '\nOffre : ' + v('pack') + (v('msg') ? '\n\n' + v('msg') : ''), website: ($('f').querySelector('[name=website]') || {}).value || '', test: /[?&]contact=test\b/.test(location.search) }) });
-    envoye = r.ok && (await r.json()).ok === true;
+    const j = await r.json().catch(() => ({}));
+    envoye = r.ok && j.ok === true;
+    /* refus du serveur pour une saisie incorrecte : on le dit, sans ouvrir la messagerie */
+    if (r.status === 400 && j.error) { if (btn) { btn.disabled = false; btn.textContent = lab; } $('err').textContent = j.error; $('mail').setAttribute('aria-invalid', 'true'); $('mail').focus(); return; }
   } catch (x) {}
   if (btn) { btn.disabled = false; btn.textContent = lab; }
   if (envoye) {
@@ -1202,7 +1219,7 @@ $('f').addEventListener('submit', async e => {
   }
   $('txt').textContent = 'À : ' + EMAIL + '\nObjet : ' + sujet + '\n\n' + corps;
   $('how').textContent = 'Votre messagerie va s’ouvrir. Si rien ne s’ouvre, copiez la demande et envoyez-la à ' + EMAIL + '.';
-  $('done').classList.add('on');
+  $('done').classList.remove('sent'); $('done').classList.add('on');
   location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(sujet) + '&body=' + encodeURIComponent(corps);
 });
 $('copy').addEventListener('click', async e => { try { await navigator.clipboard.writeText($('txt').textContent); e.target.textContent = 'Copiée'; } catch (x) { e.target.textContent = 'Sélectionnez le texte pour le copier'; } });
@@ -1283,7 +1300,7 @@ function apply(d) {
 render();
 if (sb && EDITABLE_HOST) {
   sb.from('flova_content').select('data,updated_at').eq('id', 'site').maybeSingle().then(({ data, error }) => {
-    if (!error && data) { rowExists = true; DECLARE_LE = data.updated_at || DECLARE_LE; apply(data.data); render(); }
+    if (!error && data) { rowExists = true; if (data.data && data.data.declare_le) DECLARE_LE = data.data.declare_le; apply(data.data); render(); }
     if (APERCU) try { parent.postMessage({ type: 'apercu-charge' }, location.origin); } catch (x) {}
   });
   /* jamais d'appel Supabase directement dans ce rappel : on le reporte, sinon la connexion peut se bloquer */

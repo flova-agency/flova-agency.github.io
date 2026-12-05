@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /studio.html
+Disallow: /approuver.html
+Disallow: /transfert.html
+Sitemap: https://flovaagency.com/sitemap.xml

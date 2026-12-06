@@ -250,8 +250,16 @@ const PRIX: Record<string, { hit: number; miss: number; out: number }> = {
 };
 const ROUTEUR = "https://blaehmatdmobhwlhqfjo.supabase.co/rest/v1/rpc/";
 const ROUTEUR_CLE = "sb_publishable_c1ovcVD1pbOGPedrJfDU3g_jtS1bY73";
+// 06/12 (bus #7004) : usine_noter exige le jeton de l'usine depuis le 24/11 (bus 109) ; sans lui, la dépense de l'atelier n'était pas comptée.
+// Le jeton vit dans la base Flova (fonction flova_jeton_usine, lisible par le serveur seul), comme pour flova-assistant ; jamais dans le code.
+let JETON_USINE = Deno.env.get("USINE_JETON") || "";
+async function jetonUsine(): Promise<string> {
+  if (JETON_USINE) return JETON_USINE;
+  try { const r = await sql`select public.flova_jeton_usine() as j`; JETON_USINE = typeof r[0]?.j === "string" ? r[0].j : ""; } catch { /* sans jeton : appel refusé, comme avant */ }
+  return JETON_USINE;
+}
 function noter(cout: number, erreur = false, moteur = "deepseek-flash") {
-  fetch(ROUTEUR + "usine_noter", { method: "POST", headers: { apikey: ROUTEUR_CLE, "Content-Type": "application/json" }, body: JSON.stringify({ p_moteur: moteur, p_ajout: cout, p_erreur: erreur }), signal: AbortSignal.timeout(1500) }).catch(() => {});
+  jetonUsine().then((j) => fetch(ROUTEUR + "usine_noter", { method: "POST", headers: { apikey: ROUTEUR_CLE, "Content-Type": "application/json" }, body: JSON.stringify({ ...(j ? { p_jeton: j } : {}), p_moteur: moteur, p_ajout: cout, p_erreur: erreur }), signal: AbortSignal.timeout(1500) })).catch(() => {});
 }
 type Rep = { texte: string; cout: number; modele: string; fini: boolean };
 async function ia(system: string, user: string, o: { max?: number; jsonMode?: boolean; fort?: boolean; temp?: number; delaiMs?: number; debut?: string; progres?: (t: string) => Promise<unknown> } = {}): Promise<Rep> {
@@ -749,6 +757,11 @@ Deno.serve(async (req) => {
     if (b.action === "lien_robot") { // connexion du robot de contrôle (adresses robot-…@ineed.shopping uniquement, jamais une vraie personne)
       const email = String(b.email || "").toLowerCase();
       if (!ROBOT.test(email)) return json({ erreur: "refusé" }, 403);
+      { // fermé par défaut (audit du 05/12) : sans le jeton de l'usine, n'importe qui pouvait ouvrir un compte robot et son mois Ultra offert
+        const jt = req.headers.get("x-ineed-jeton") || "";
+        const he = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(jt)))).map((x) => x.toString(16).padStart(2, "0")).join("");
+        if (!jt || he !== PUBLICATION_EMPREINTE) return json({ erreur: "refusé" }, 403);
+      }
       if (await limite(ip, "cadrer")) return json({ erreur: "limite" }, 429);
       const r = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/admin/generate_link`, { method: "POST", headers: { apikey: cleService(), Authorization: `Bearer ${cleService()}`, "Content-Type": "application/json" },
         body: JSON.stringify({ type: "magiclink", email, redirect_to: SITE }) });

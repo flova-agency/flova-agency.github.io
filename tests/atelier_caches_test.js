@@ -7,7 +7,7 @@ const F = 'https://nhukbglercraslszazan.supabase.co/functions/v1/ineed-atelier',
   await p.goto('https://ineed.shopping/atelier/#c=5a1d7a3c-7102-4f8a-b048-99657b2b63b0'); await p.waitForSelector('#v-livre.on', { timeout: 30000 });
   const avant = await p.isVisible('#garder');
   // connecté (robot) : le bandeau disparaît, sur le même projet
-  const l = await fetch(F, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K }, body: JSON.stringify({ action: 'lien_robot', email: 'robot-garder01@ineed.shopping' }) }).then(r => r.json());
+  const l = await fetch(F, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: K, Authorization: 'Bearer ' + K, 'x-ineed-jeton': process.env.INEED_JETON || '' }, body: JSON.stringify({ action: 'lien_robot', email: 'robot-garder01@ineed.shopping' }) }).then(r => r.json());
   await p.goto(l.lien); await p.waitForTimeout(4000);
   await p.goto('https://ineed.shopping/atelier/#c=5a1d7a3c-7102-4f8a-b048-99657b2b63b0'); await p.reload(); await p.waitForSelector('#v-livre.on', { timeout: 30000 }); await p.waitForTimeout(800);
   const apres = await p.isVisible('#garder'), bouton = await p.textContent('#b-compte');
